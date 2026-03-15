@@ -73,6 +73,7 @@ export const STUDENTS: string[] = [
   "Francesco Mirabelli",
   "Gregory Mo",
   "Edon Molic",
+  "Cindy Morand",
   "Mike Morano",
   "Daniel Moser",
   "Molly Muench",
