@@ -1,0 +1,21 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// No user accounts — students enter a shared class password and pick their name.
+// Votes are keyed by voterName (the name they selected on entry).
+model Vote {
+  id           String   @id @default(cuid())
+  voterName    String
+  studentName  String
+  categoryName String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([voterName, studentName, categoryName])
+}

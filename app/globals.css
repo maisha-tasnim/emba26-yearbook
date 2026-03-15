@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  background-color: #faf5ff;
+  color: #1e0a3c;
+}
+
+/* All page content sits above the fixed marker background */
+.page-content {
+  position: relative;
+  z-index: 1;
+}
