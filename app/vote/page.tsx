@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/Logo";
+import { CATEGORIES as STATIC_CATEGORIES, STUDENTS as STATIC_STUDENTS } from "@/lib/data";
 
 interface Vote {
   id: string;
@@ -13,8 +14,8 @@ interface Vote {
 export default function VotePage() {
   const router = useRouter();
   const [voterName, setVoterName] = useState<string | null>(null);
-  const [students, setStudents] = useState<string[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
+  const [students, setStudents] = useState<string[]>(STATIC_STUDENTS);
+  const [categories, setCategories] = useState<string[]>(STATIC_CATEGORIES);
   const [votes, setVotes] = useState<Vote[]>([]);
   const [saving, setSaving] = useState<string | null>(null);
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
@@ -34,14 +35,22 @@ export default function VotePage() {
   // Load data
   useEffect(() => {
     if (!voterName) return;
+
+    const safeJson = async (res: Response) => {
+      if (!res.ok) return null;
+      try { return await res.json(); } catch { return null; }
+    };
+
     Promise.all([
-      fetch("/api/students").then((r) => r.json()),
-      fetch("/api/categories").then((r) => r.json()),
-      fetch("/api/votes").then((r) => r.json()),
+      fetch("/api/students").then(safeJson),
+      fetch("/api/categories").then(safeJson),
+      fetch("/api/votes").then(safeJson),
     ]).then(([s, c, v]) => {
-      setStudents(s);
-      setCategories(c);
-      setVotes(v);
+      if (Array.isArray(s)) setStudents(s);
+      if (Array.isArray(c)) setCategories(c);
+      if (Array.isArray(v)) setVotes(v);
+    }).catch((err) => {
+      console.error("Failed to load voting data:", err);
     });
   }, [voterName]);
 
